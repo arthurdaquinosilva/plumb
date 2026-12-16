@@ -15,8 +15,8 @@ func TestText(t *testing.T) {
 		"\x1b]0;evil title\x07name":  "name",
 		"\x1b]8;;http://x\x1b\\link": "link",
 		"a\tb\nc":                    "a    b ⏎ c",
-		"‮gnp.exe":                   "gnp.exe",
-		"pay​pal":                    "paypal",
+		"\u202egnp.exe":              "gnp.exe",
+		"pay\u200bpal":               "paypal",
 		"\u009b31mred":               "red",
 		"bad\xffbyte":                "bad�byte",
 		"日本語":                        "日本語",
@@ -48,7 +48,7 @@ func TestAll(t *testing.T) {
 }
 
 func FuzzText(f *testing.F) {
-	for _, s := range []string{"web", "\x1b[2J\x1b[Hgotcha", "a\tb\nc", "\x1b]0;title\x07x", "‮evil", "\x9b31m", "\x1bX\x1b\\"} {
+	for _, s := range []string{"web", "\x1b[2J\x1b[Hgotcha", "a\tb\nc", "\x1b]0;title\x07x", "\u202eevil", "\x9b31m", "\x1bX\x1b\\"} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
