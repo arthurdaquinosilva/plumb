@@ -1,0 +1,275 @@
+.TH PLUMB 1 2026-12-15 "plumb" "User Commands"
+.SH NAME
+plumb \- follow a connection through every layer, and say what is wrong
+.SH SYNOPSIS
+.B plumb
+.RI [ flags ]
+.RI [ address ]
+.br
+.B plumb why
+.RI [ flags ] " address"
+.br
+.B plumb doctor
+.br
+.B plumb record
+.RI [ flags ] " address file"
+.br
+.B plumb replay
+.RI [ flags ] " file"
+.br
+.B plumb config
+.RB [ \-\-init ]
+.br
+.B plumb completion
+.I shell
+.SH DESCRIPTION
+.B plumb
+answers one question: what happens between this machine and an address, and
+why is it slow or broken?
+It measures each layer of the way, from the bottom, and says in a sentence
+what it found and whether it is fine:
+.TP
+.B Local
+the interface, source address, gateway, MTU and route the system chooses,
+and VPNs and proxies;
+.TP
+.B DNS
+the system resolver\(aqs answer, the delegation walk from the root servers,
+TTLs, NXDOMAIN and NODATA;
+.TP
+.B Path
+a live traceroute: delay and loss at each hop, and the largest packet that
+gets through whole (path MTU);
+.TP
+.B TCP
+IPv4 and IPv6 side by side: connected, refused, dropped or unreachable, and
+the handshake\(aqs time;
+.TP
+.B TLS
+version, cipher, ALPN, the certificate chain and what is wrong with it;
+.TP
+.B HTTP
+status, redirects, version, signs of a proxy or CDN, the time of each phase,
+and whether HTTP/3\(aqs transport, QUIC, gets through.
+.PP
+It says only what it measured.
+A silent router is not a broken one, loss that does not reach the target is
+not loss, and a timeout, a refusal and an unreachable network have different
+causes: plumb keeps them apart, and says
+.I cannot tell
+when it cannot.
+.PP
+The
+.I address
+is a name, an IP address, host:port or a URL:
+.BR example.com " (https on port 443),"
+.BR http://example.com/page ,
+.BR db.example.com:5432 " (TCP only),"
+.BR tls://mail.example.com:993 " (TCP and TLS),"
+.BR 1.1.1.1 .
+A login in a URL is dropped, and never sent.
+.PP
+Views: Overview, Path, Names (DNS), Machine (this machine\(aqs listening
+ports and connections) and Learn.
+Press
+.B ?
+inside plumb for every key binding, and
+.B w
+for the page of Learn about what is on screen.
+.PP
+plumb needs no root.
+.SH OPTIONS
+.TP
+.BI \-\-interval " duration"
+Time between checks of every layer; at least 5s, 30s by default.
+The path is probed every 2 seconds in between.
+.TP
+.B \-\-no\-path
+Send no traceroute or path MTU probes.
+.TP
+.BI \-\-doh " URL"
+Also ask this DNS over HTTPS server, to compare its answer with the
+system resolver\(aqs.
+It learns the names you follow.
+.TP
+.BI \-\-debug " file"
+Write every step, how long it took and how it ended, to
+.IR file .
+.TP
+.B \-\-demo
+Follow made\-up targets, healthy and broken, instead of real ones; nothing
+is sent.
+.B n
+goes to the next.
+.TP
+.BI \-\-theme " name"
+Colour theme: dark, light, colorblind or mono.
+Mono is chosen when
+.B NO_COLOR
+is set.
+.TP
+.BI \-\-tab " view"
+View at startup: overview, path, names, machine or learn.
+.TP
+.BI \-\-rewind " duration"
+How much of the recent past to keep, for
+.B [
+and
+.BR ] ;
+30m by default, 0 turns rewind off.
+.TP
+.BI \-\-record " file"
+Also record the measurements to
+.IR file ,
+for
+.BR "plumb replay" .
+.TP
+.B \-\-no\-mouse
+Leave the mouse to the terminal, for selecting text.
+.TP
+.B \-\-no\-state
+Neither restore nor save the view.
+.TP
+.BI \-\-config " file"
+The settings file; see
+.BR FILES .
+.TP
+.B \-\-version
+Print the version and exit.
+.SH COMMANDS
+.TP
+.BI "plumb why " address
+Check every layer once, follow the path for a few seconds, and print the
+verdict, without the UI.
+It exits 0 when the address works (perhaps with something worth knowing),
+1 when something is broken, and 2 when plumb cannot tell.
+It takes the measuring flags above, and:
+.RS
+.TP
+.B \-\-json
+Print the measurements and the verdict as JSON.
+.TP
+.B \-\-busy
+Also measure the delay while downloading from the target (bufferbloat): up to
+10 seconds and 100 MiB.
+.TP
+.B \-\-demo
+Ask about one of the made\-up targets, such as shop.example or expired.example.
+.RE
+.TP
+.B plumb doctor
+Say what plumb can measure on this machine: routes, path probes, resolvers,
+this machine\(aqs sockets.
+It sends nothing.
+.TP
+.BI "plumb record " "address file"
+Record the measurements until interrupted, or for
+.BI \-\-duration " duration"\fR.
+Recordings hold this machine\(aqs addresses and the routers near it, which
+say where it is.
+.TP
+.BI "plumb replay " file
+Play a recording back in the UI.
+.B space
+pauses,
+.B +
+and
+.B \-
+change the speed;
+.BI \-\-speed " n"
+starts at
+.I n
+recorded seconds per second.
+.TP
+.B plumb config
+Show where the settings and the remembered view live;
+.B \-\-init
+writes a settings file with every setting explained.
+.TP
+.BI "plumb completion " shell
+Print a completion script for bash, zsh or fish.
+.SH WHAT IS SENT
+plumb sends packets only to the address given and to what reaching it
+requires, at low rates, and never scans.
+For each check (every 30 seconds, or when
+.B r
+is pressed):
+.IP \(bu 2
+DNS: the system resolver is asked for the name\(aqs A, AAAA and HTTPS records.
+Every 10 minutes, one question goes to a root server and one to each name
+server on the way down (with
+.BR \-\-doh ,
+one to that server too).
+Names that only exist on this network, such as printer.local, are not sent
+to the root servers.
+.IP \(bu
+TCP: a connection to at most two IPv4 and two IPv6 addresses of the target,
+on its port, closed at once except for the one used.
+.IP \(bu
+TLS: one handshake; if the server refuses it, one more with TLS 1.0 and 1.1
+only, to say whether it speaks nothing newer.
+Nothing is sent over a connection whose certificate does not verify.
+.IP \(bu
+HTTP: one GET, without cookies or credentials, reading at most 256 KiB, and
+following at most 5 redirects; a redirect from a public address to a private
+one is refused.
+When the server offers HTTP/3, one or two QUIC packets that ask which
+versions it speaks; no request is made over QUIC.
+.PP
+The path: probes with growing time to live (ICMP echo on macOS, UDP on
+Linux), once per hop every 2 seconds, up to 30 hops; on the first round, a
+few larger probes that may not be split, to find the path MTU.
+Routers\(aq names are asked of the system resolver (reverse DNS).
+.PP
+.B b
+in the UI, and
+.BR "plumb why \-\-busy" ,
+download from the target for up to 10 seconds and 100 MiB, after asking.
+.SH ENVIRONMENT
+.TP
+.B NO_COLOR
+When set, the mono theme, unless
+.B \-\-theme
+says otherwise.
+.TP
+.BR XDG_CONFIG_HOME ", " XDG_STATE_HOME
+Where the settings and the remembered view live.
+.SH FILES
+.TP
+.I ~/.config/plumb/config.toml
+Settings: interval, theme, mouse, tab, path, doh, remember and rewind.
+Flags win.
+.TP
+.I ~/.local/state/plumb/state.json
+The view you left.
+The addresses you followed are never saved.
+.TP
+.I ~/.local/state/plumb/crash\-*.txt
+What led to a crash, if plumb ever crashes.
+.SH EXIT STATUS
+0 on success; 1 on an error, and for
+.B plumb why
+when something is broken; 2 for a mistake on the command line, and for
+.B plumb why
+when plumb cannot tell.
+.SH SECURITY
+Everything from the network (names, records, certificates, headers) is
+cleaned of control characters and limited in size before it is shown.
+plumb never shows or records credentials: the login of a URL, cookies and
+Authorization headers.
+.SH EXAMPLES
+.TP
+.B plumb example.com
+Follow every layer of https://example.com.
+.TP
+.B plumb why db.internal:5432 || echo broken
+Use the verdict in a script.
+.TP
+.B plumb \-\-demo
+See what plumb says of healthy and broken targets.
+.SH SEE ALSO
+.BR traceroute (8),
+.BR dig (1),
+.BR curl (1),
+.BR openssl (1),
+.BR netstat (8)

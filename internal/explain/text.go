@@ -17,8 +17,10 @@ func Text(j Judgement, w int) string {
 			b.WriteString(indent + l + "\n")
 		}
 	}
-	para("", j.Summary)
-	b.WriteString("\n")
+	if len(j.Findings) == 0 || j.Findings[0].Title != j.Summary {
+		para("", j.Summary)
+		b.WriteString("\n")
+	}
 	for l, v := range j.Layers {
 		s := v.Headline
 		if v.Note != "" {

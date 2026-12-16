@@ -252,27 +252,26 @@ func TestNameNotFound(t *testing.T) {
 }
 
 func TestRedirects(t *testing.T) {
-	var s *httptest.Server
-	s = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
 			t.Error("credentials were sent")
 		}
 		w.Header().Set("Set-Cookie", "session=hunter2")
 		switch r.URL.Path {
 		case "/":
-			http.Redirect(w, r, "/next?token=hunter2", 302)
+			http.Redirect(w, r, "/next?token=hunter2", http.StatusFound)
 		case "/next":
 			w.Header().Set("Server", "demo")
 			w.Write([]byte(strings.Repeat("x", 1000)))
 		case "/loop":
-			http.Redirect(w, r, "/loop", 302)
+			http.Redirect(w, r, "/loop", http.StatusFound)
 		case "/deep":
-			http.Redirect(w, r, "/deep?"+r.URL.RawQuery+"x", 302)
+			http.Redirect(w, r, "/deep?"+r.URL.RawQuery+"x", http.StatusFound)
 		case "/ftp":
 			w.Header().Set("Location", "ftp://x/")
-			w.WriteHeader(302)
+			w.WriteHeader(http.StatusFound)
 		case "/gone":
-			http.Redirect(w, r, "http://missing.example/", 302)
+			http.Redirect(w, r, "http://missing.example/", http.StatusFound)
 		}
 	}))
 	defer s.Close()

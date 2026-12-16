@@ -310,5 +310,8 @@ func (r Report) Clean() Report {
 		return Report{Target: r.Target, Time: r.Time} // cannot happen: a report is plain data
 	}
 	clean.All(&out)
+	if t := out.TCP; t != nil && (t.Chosen < -1 || t.Chosen >= len(t.Attempts)) {
+		t.Chosen = -1 // a recording may say anything
+	}
 	return out
 }

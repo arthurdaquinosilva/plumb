@@ -161,7 +161,7 @@ func TestEverySize(t *testing.T) {
 }
 
 // hostile is text that would break a terminal if it were drawn as it came.
-const hostile = "\x1b[2J\x1b]0;owned\x07‮evil\x9b31m\n\r\tend"
+const hostile = "\x1b[2J\x1b]0;owned\x07\u202eevil\x9b31m\n\r\tend"
 
 func poison(v reflect.Value) {
 	switch v.Kind() {
@@ -197,7 +197,7 @@ func TestHostileText(t *testing.T) {
 		for _, sc := range screens {
 			f := press(m, strings.Fields(sc.keys)...).View()
 			frametest.Check(t, d.Address+" "+sc.name, f, 150, 42)
-			if s := ansi.Strip(f); strings.ContainsAny(s, "\x1b\x07‮\r\t\u009b") || strings.Contains(f, "\x1b[2J") {
+			if s := ansi.Strip(f); strings.ContainsAny(s, "\x1b\x07\u202e\r\t\u009b") || strings.Contains(f, "\x1b[2J") {
 				t.Errorf("%s %s lets control characters through", d.Address, sc.name)
 			}
 		}
@@ -379,6 +379,20 @@ func TestSocketsError(t *testing.T) {
 	next, _ := m.Update(socketsMsg{err: errors.New("lsof: \x1b[2Jno")})
 	if v := ansi.Strip(press(next.(Model), "4").View()); !strings.Contains(v, "could not be read: lsof: no") {
 		t.Error(v)
+	}
+}
+
+// TestDumpFrames prints every screen in mono at three sizes when
+// TUIKIT_DUMP is set (make frames).
+func TestDumpFrames(t *testing.T) {
+	if os.Getenv(frametest.DumpEnv) == "" {
+		t.Skip("set TUIKIT_DUMP=1 to print them")
+	}
+	frametest.WithTheme(t, "mono", termenv.Ascii)
+	for _, s := range [][2]int{{70, 20}, {120, 36}, {220, 60}} {
+		for _, sc := range screens {
+			frametest.Check(t, sc.name, press(demoModel(t, "lossy.example", s[0], s[1]), strings.Fields(sc.keys)...).View(), s[0], s[1])
+		}
 	}
 }
 

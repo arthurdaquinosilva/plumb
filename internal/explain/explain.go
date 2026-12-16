@@ -119,6 +119,13 @@ func (j *judge) say(s Status, l Layer, topic, title, detail string) {
 // Judge says what r means. r's text should be clean (package clean): the
 // sentences quote it.
 func Judge(r *report.Report, now time.Time) Judgement {
+	if t := r.TCP; t != nil && (t.Chosen < -1 || t.Chosen >= len(t.Attempts)) {
+		// A recording may say anything: one that names no attempt used none.
+		fixed, tcp := *r, *t
+		tcp.Chosen = -1
+		fixed.TCP = &tcp
+		r = &fixed
+	}
 	j := &judge{r: r, now: now}
 	v := &j.out.Layers
 	v[Local] = j.local()
