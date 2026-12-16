@@ -119,6 +119,11 @@ func TestEveryScreenFits(t *testing.T) {
 	}
 	for _, cards := range style.CardStyles() {
 		for _, theme := range themes {
+			// Filled cards change the layout, not the colours: dark draws
+			// them on a background, mono with borders at the filled sizes.
+			if cards == style.Filled && theme != "dark" && theme != "mono" {
+				continue
+			}
 			testScreensFit(t, cards, theme)
 		}
 	}
