@@ -95,6 +95,10 @@ func parseRoute(b []byte) (e routeEntry, err error) {
 	typ := ne.Uint16(b[4:])
 	b = b[unix.SizeofNlMsghdr:]
 	if typ == unix.NLMSG_ERROR {
+		// The length field may have cut the message to its header alone.
+		if len(b) < 4 {
+			return e, errors.New("short netlink error")
+		}
 		return e, unix.Errno(-int32(ne.Uint32(b)))
 	}
 	if typ != unix.RTM_NEWROUTE || len(b) < unix.SizeofRtMsg {

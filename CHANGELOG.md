@@ -5,6 +5,16 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Changed
+- The logo is brass, amber with a touch of orange, instead of purple through hot pink to orange: quieter, and
+  unlike the sibling tools' logos.
+
+### Fixed
+- On Linux, a routing answer from the kernel whose length covered only its header made plumb crash instead of
+  reporting the error. Found by fuzzing; the input is kept as a test.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
