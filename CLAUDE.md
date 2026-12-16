@@ -121,6 +121,7 @@ Go as in harbor (`go 1.26.0`, toolchain 1.27.5).
 - A new flag goes in the man page and all three completions; a new key in the help and the palette.
 - For changes to tuikit and plumb together, use a local `go.work` (ignored by git), and check with `GOWORK=off`.
 - Commits use the no-reply address of the global git config. Publishing (a public repo, a release, the tap) needs the
-  user's yes each time; as of 2026-12-15 nothing is published (no remote, no release).
+  user's yes each time. Published: github.com/arthurdaquinosilva/plumb (public), releases from v0.1.0, and the formula
+  in arthurdaquinosilva/homebrew-tap (`make tap`).
 - Docker here is colima, shared with the user's own containers (`course-devops-*`, `quarry-*`): touch only containers
   whose names start with `plumb-`, and never prune.

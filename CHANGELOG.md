@@ -5,10 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-16
+## [0.1.2] - 2026-12-16
 
 ### Changed
-- The logo glows like an ember and cools to a dark orange, from left to right.
+- The logo glows like an ember and cools to a dark orange, from left to right, instead of brass.
 
 ## [0.1.1] - 2026-12-15
 
