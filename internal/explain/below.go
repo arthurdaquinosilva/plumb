@@ -407,14 +407,16 @@ func Loss(p *report.Path) (from int, loss float64) {
 		return 0, 0
 	}
 	from = n
+	least := end.Loss() // of the hops after the one looked at: loss on the way goes on to the end
 	for i := n - 2; i >= 0; i-- {
 		h := p.Hops[i]
 		if h.Got == 0 {
 			continue // silent: it says nothing either way
 		}
-		if h.Loss() > 2*end.Loss() {
-			continue // more than the target loses: it limits its answers, and says nothing either
+		if h.Loss() > 1.5*least+0.05 {
+			continue // clearly more than later hops lose: it limits its answers, and says nothing either
 		}
+		least = min(least, h.Loss())
 		if h.Loss() < end.Loss()/2 {
 			break
 		}

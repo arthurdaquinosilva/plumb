@@ -7,9 +7,11 @@
 package report
 
 import (
+	"encoding/json"
 	"net/netip"
 	"time"
 
+	"github.com/arthurdaquinosilva/plumb/internal/clean"
 	"github.com/arthurdaquinosilva/plumb/internal/dns"
 	"github.com/arthurdaquinosilva/plumb/internal/target"
 )
@@ -17,26 +19,19 @@ import (
 // Report is everything known about the way to a target at one moment. A
 // layer is nil until it was measured.
 type Report struct {
-	Target  target.Target `json:"target"`
-	Time    time.Time     `json:"time"`
-	Check   int           `json:"check"`          // how many times the layers were measured, this one included
-	Done    bool          `json:"done,omitempty"` // this check is complete; the path goes on
-	Local   *Local        `json:"local,omitempty"`
-	DNS     *DNS          `json:"dns,omitempty"`
-	Path    *Path         `json:"path,omitempty"`
-	TCP     *TCP          `json:"tcp,omitempty"`
-	TLS     *TLS          `json:"tls,omitempty"`
-	HTTP    *HTTP         `json:"http,omitempty"`
-	QUIC    *QUIC         `json:"quic,omitempty"`
-	MTU     *MTU          `json:"mtu,omitempty"`
-	Load    *Load         `json:"load,omitempty"`
-	History []Moment      `json:"-"` // earlier checks, for graphs
-}
-
-// Moment is what one earlier check took.
-type Moment struct {
-	Time                     time.Time
-	DNS, TCP, TLS, HTTP, All time.Duration
+	Target target.Target `json:"target"`
+	Time   time.Time     `json:"time"`
+	Check  int           `json:"check"`          // how many times the layers were measured, this one included
+	Done   bool          `json:"done,omitempty"` // this check is complete; the path goes on
+	Local  *Local        `json:"local,omitempty"`
+	DNS    *DNS          `json:"dns,omitempty"`
+	Path   *Path         `json:"path,omitempty"`
+	TCP    *TCP          `json:"tcp,omitempty"`
+	TLS    *TLS          `json:"tls,omitempty"`
+	HTTP   *HTTP         `json:"http,omitempty"`
+	QUIC   *QUIC         `json:"quic,omitempty"`
+	MTU    *MTU          `json:"mtu,omitempty"`
+	Load   *Load         `json:"load,omitempty"`
 }
 
 // Local is this machine's side.
@@ -305,4 +300,15 @@ func (l Load) Rate() float64 {
 		return 0
 	}
 	return float64(l.Bytes) / l.Took.Seconds()
+}
+
+// Clean is a copy of r that shares nothing with it, with every text in it
+// safe to draw.
+func (r Report) Clean() Report {
+	var out Report
+	if b, err := json.Marshal(r); err != nil || json.Unmarshal(b, &out) != nil {
+		return Report{Target: r.Target, Time: r.Time} // cannot happen: a report is plain data
+	}
+	clean.All(&out)
+	return out
 }

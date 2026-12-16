@@ -100,14 +100,15 @@ func TestLoss(t *testing.T) {
 		hops []report.Hop
 		from int
 	}{
-		"none":                          {[]report.Hop{hop(20, 20, 1), hop(20, 20, 5), hop(20, 20, 9)}, 0},
-		"a silent hop":                  {[]report.Hop{hop(20, 20, 1), hop(20, 0, 0), hop(20, 20, 9)}, 0},
-		"a hop that limits its answers": {[]report.Hop{hop(20, 20, 1), hop(20, 6, 5), hop(20, 20, 9)}, 0},
-		"one lost probe is chance":      {[]report.Hop{hop(20, 20, 1), hop(20, 20, 5), hop(20, 19, 9)}, 0},
-		"loss from hop 2 on":            {[]report.Hop{hop(20, 20, 1), hop(20, 15, 5), hop(20, 0, 0), hop(20, 14, 9)}, 2},
-		"it limits, and then loss":      {[]report.Hop{hop(20, 20, 1), hop(20, 8, 5), hop(20, 16, 7), hop(20, 16, 9)}, 3},
-		"loss at home":                  {[]report.Hop{hop(20, 16, 1), hop(20, 15, 5), hop(20, 16, 9)}, 1},
-		"only the last":                 {[]report.Hop{hop(20, 20, 1), hop(20, 20, 5), hop(20, 10, 9)}, 3},
+		"none":                           {[]report.Hop{hop(20, 20, 1), hop(20, 20, 5), hop(20, 20, 9)}, 0},
+		"a silent hop":                   {[]report.Hop{hop(20, 20, 1), hop(20, 0, 0), hop(20, 20, 9)}, 0},
+		"a hop that limits its answers":  {[]report.Hop{hop(20, 20, 1), hop(20, 6, 5), hop(20, 20, 9)}, 0},
+		"one lost probe is chance":       {[]report.Hop{hop(20, 20, 1), hop(20, 20, 5), hop(20, 19, 9)}, 0},
+		"loss from hop 2 on":             {[]report.Hop{hop(20, 20, 1), hop(20, 15, 5), hop(20, 0, 0), hop(20, 14, 9)}, 2},
+		"it limits, and then loss":       {[]report.Hop{hop(20, 20, 1), hop(20, 8, 5), hop(20, 16, 7), hop(20, 16, 9)}, 3},
+		"loss at home":                   {[]report.Hop{hop(20, 16, 1), hop(20, 15, 5), hop(20, 16, 9)}, 1},
+		"a limiting hop before the loss": {[]report.Hop{hop(20, 20, 1), hop(20, 12, 5), hop(20, 17, 7), hop(20, 16, 9)}, 3},
+		"only the last":                  {[]report.Hop{hop(20, 20, 1), hop(20, 20, 5), hop(20, 10, 9)}, 3},
 	} {
 		if from, _ := Loss(&report.Path{Hops: c.hops, Reached: true}); from != c.from {
 			t.Errorf("%s: from hop %d, want %d", name, from, c.from)
