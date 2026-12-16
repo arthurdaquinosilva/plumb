@@ -39,6 +39,7 @@ With Homebrew, on macOS or Linux, once it is released:
 
 ```sh
 brew tap arthurdaquinosilva/tap
+brew trust arthurdaquinosilva/tap     # Homebrew 7 asks before loading a third-party tap
 brew install plumb
 ```
 
