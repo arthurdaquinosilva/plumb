@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 - The UI: follow an address (a name, an IP, host:port or a URL) through six layers, Local, DNS, Path, TCP, TLS and
   HTTP, each with what was measured, whether it is fine, and a sentence saying why. Views: Overview, Path, Names,
