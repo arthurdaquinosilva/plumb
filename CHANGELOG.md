@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to plumb. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+versions follow [Semantic Versioning](https://semver.org/); below v1, minor versions may break the recording format.
+
+## [Unreleased]
+
+### Added
+- The UI: follow an address (a name, an IP, host:port or a URL) through six layers, Local, DNS, Path, TCP, TLS and
+  HTTP, each with what was measured, whether it is fine, and a sentence saying why. Views: Overview, Path, Names,
+  Machine and Learn; details of each layer; rewind through the past half hour; a command palette.
+- DNS: the system resolver's answer and the delegation walk from the root servers, with plumb's own wire format.
+  Optionally, a DNS over HTTPS server to compare with.
+- A live traceroute without root, on macOS and Linux, for IPv4 and IPv6, with loss attributed only where it reaches
+  the target; the path MTU; and the delay while downloading (bufferbloat), after asking.
+- TCP to IPv4 and IPv6 side by side, telling refused, dropped and unreachable apart; TLS with the whole certificate
+  chain and what is wrong with it; HTTP with redirects, phases, signs of a CDN, and whether QUIC gets through.
+- This machine's listening ports and connections, and who can reach each port.
+- `plumb why`, which exits 0, 1 or 2; `plumb doctor`; `plumb record` and `plumb replay`; `plumb config`;
+  completions for bash, zsh and fish; a man page; `--demo` with fourteen made-up targets.
+
+### Security
+- Everything from the network is cleaned before it is drawn, and every parser is fuzzed. Logins in URLs, cookies and
+  `Authorization` headers are never sent, shown or recorded. Nothing is sent over a connection whose certificate does
+  not verify, and redirects from public to private addresses are refused.

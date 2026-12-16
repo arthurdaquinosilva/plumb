@@ -55,7 +55,7 @@ func (m Model) viewWelcome(w, h int) string {
 	for _, e := range [][2]string{{"example.com", "https, port 443"}, {"http://example.com/page", "a page, in clear text"}, {"db.example.com:5432", "any TCP port"}, {"tls://mail.example.com:993", "TLS, without HTTP"}, {"1.1.1.1", "an address: no DNS"}} {
 		body = append(body, "  "+style.S.Text.Render(layout.Fit(e[0], 30))+style.S.Muted.Render(e[1]))
 	}
-	body = append(body, "", style.S.Muted.Render("t asks again · 4 shows this machine's own ports and connections"))
+	body = append(body, "", style.S.Muted.Render("esc puts the question away: then 4 shows this machine's own ports and connections, and t asks again"))
 	return widget.Card("plumb", "", body, w, h, true)
 }
 

@@ -11,21 +11,25 @@ import (
 
 // Ability is something plumb needs from this machine, and whether it has it.
 type Ability struct {
-	Name   string
-	OK     bool
-	Detail string
+	Name     string
+	OK       bool
+	Optional bool // missing, it is not a fault: IPv6 on many networks
+	Detail   string
 }
 
 // Abilities checks what plumb can measure here, without sending anything:
 // opening a socket and asking the kernel for a route send no packet.
 func Abilities() []Ability {
 	var out []Ability
-	add := func(name string, ok bool, detail string) { out = append(out, Ability{name, ok, detail}) }
+	add := func(name string, ok bool, detail string) {
+		out = append(out, Ability{Name: name, OK: ok, Detail: detail})
+	}
 	for _, fam := range []struct{ name, addr string }{{"IPv4", "192.0.2.1"}, {"IPv6", "2001:db8::1"}} {
 		r := routeTo(netip.MustParseAddr(fam.addr))
 		switch {
 		case r.Err != "":
 			add(fam.name+" route", false, "none: "+r.Err+". Addresses of this kind cannot be reached from here; that is normal for IPv6 on many networks.")
+			out[len(out)-1].Optional = fam.name == "IPv6"
 		default:
 			via := r.Gateway
 			if via == "" {

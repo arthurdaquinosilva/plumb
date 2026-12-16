@@ -48,7 +48,7 @@ lab: ## probe tests against the lab's broken networks, on Linux, as nobody
 	GOOS=linux CGO_ENABLED=0 go test -c -o bin/lab/probe.test ./internal/probe
 	docker build -q -t plumb-lab scripts/lab >/dev/null
 	docker run --rm --name plumb-lab --privileged -v "$(CURDIR)/bin/lab":/t:ro plumb-lab > bin/lab/out.txt 2>&1; \
-		grep -E "^==|^--- |^(ok|FAIL)|not as expected" bin/lab/out.txt; \
+		grep -E "^== |^--- |^FAIL|not as expected" bin/lab/out.txt; \
 		! grep -qE "^--- FAIL|not as expected" bin/lab/out.txt
 
 live: ## a few checks against a real, well-known address: run by hand, gently
