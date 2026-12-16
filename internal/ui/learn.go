@@ -11,9 +11,9 @@ import (
 	"github.com/arthurdaquinosilva/plumb/internal/explain"
 )
 
-const learnIntro = "What happens between you and an address, layer by layer from the bottom, and how plumb finds out. § is the section of the networking course that says more."
+const learnIntro = "What happens between you and an address, layer by layer from the bottom, and how plumb finds out."
 
-// topics explain what plumb shows, in the order of the course. Their titles
+// topics explain what plumb shows, from the bottom layer up. Their titles
 // are package explain's, so that w opens the page a finding names.
 var topics = []learn.Topic{
 	{
@@ -27,7 +27,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicLocal,
-		Source: "the routing table: netstat -rn, ip route · course §1, §2.4",
+		Source: "the routing table: netstat -rn, ip route",
 		Body: []string{
 			"Before a packet leaves, the system looks the destination up in its routing table and takes the most specific entry that matches: the longest prefix. The entry says which interface to use, and which router (the gateway) to hand the packet to. When nothing closer matches, the default route does.",
 			"The source address comes from the interface chosen. One from 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16 is private: your router replaces it with a public one on the way out (NAT), so the server never sees it.",
@@ -36,7 +36,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicVPN,
-		Source: "interfaces, the system's proxy settings, the certificate's issuer · course §2.4, §8",
+		Source: "interfaces, the system's proxy settings, the certificate's issuer",
 		Body: []string{
 			"A VPN adds an interface (utun, tun, wg) and routes that lead into it. Packets then travel inside other packets to the VPN's server, and appear on the internet there. Every layer changes: the path starts inside the tunnel, the MTU is smaller, and names may be answered by the company's resolver. A VPN can take only some destinations, so what counts is the route to this target, and that is what plumb reports.",
 			"A proxy makes the connection in your place. plumb connects directly and says when a proxy is configured, since your browser may then see something else.",
@@ -45,7 +45,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicMTU,
-		Source: "packets marked \"don't fragment\" · course §1.5, §4.8",
+		Source: "packets marked \"don't fragment\"",
 		Body: []string{
 			"The MTU is the largest packet a link carries: 1500 bytes on Ethernet and Wi-Fi, less inside a tunnel, which needs room for its own headers. The path's MTU is that of its narrowest link. A router that cannot pass a packet on should say so with an ICMP message (\"fragmentation needed\", or \"packet too big\" in IPv6), and the sender then makes smaller ones.",
 			"Some firewalls drop those messages. Then large packets vanish without a word, while small ones pass: the connection opens, and hangs at the first full-size packet, which is usually the certificate. This is a path MTU black hole.",
@@ -54,7 +54,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicPath,
-		Source: "IP's time to live, ICMP \"time exceeded\" · course §2.7",
+		Source: "IP's time to live, ICMP \"time exceeded\"",
 		Body: []string{
 			"Every packet carries a counter, its time to live, and each router takes one from it. The router that reaches zero drops the packet and reports it to the sender. plumb sends probes that start at 1, 2, 3 and so on, and each distance names its router. This is how traceroute works.",
 			"Forwarding is a router's work, done in hardware; answering probes is a favour, done by a slow processor, and often limited or turned off. So a hop that stays silent, or answers slowly, says nothing about your traffic as long as later hops answer. And when the target itself does not answer probes, only TCP can say whether it is up.",
@@ -63,7 +63,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicLoss,
-		Source: "probes sent and answered, for each hop · course §2.7, §4",
+		Source: "probes sent and answered, for each hop",
 		Body: []string{
 			"Only loss that goes on to the target matters. 60% at hop 4 and none at the target means that hop 4 limits its answers; everything you sent went through it. Loss that begins at a hop and stays until the end happens just before that hop, or on the way back.",
 			"A few rounds say little: one probe lost of five is 20%. The numbers become worth something after a minute or two.",
@@ -72,7 +72,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicTCP,
-		Source: "connect(2), and the kernel's own counters (TCP_INFO) · course §3.4, §3.8",
+		Source: "connect(2), and the kernel's own counters (TCP_INFO)",
 		Body: []string{
 			"A connection opens with three packets: SYN, SYN-ACK, ACK. The caller may send after one round trip, so the time connect takes is a good measure of the distance.",
 			"When it fails, how it fails says where to look. Refused: the machine answered with a reset, so it is up, and nothing listens on that port. No answer: the packets are dropped, by a firewall or because nobody is there. Unreachable: a router or your own system says that it cannot deliver them.",
@@ -81,7 +81,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicFamilies,
-		Source: "A and AAAA records, a connection to each · course §2.8, §2.9",
+		Source: "A and AAAA records, a connection to each",
 		Body: []string{
 			"A name can have IPv4 addresses (A) and IPv6 ones (AAAA), and they are two networks: each has its own routes, and one can be broken while the other works.",
 			"Browsers start with one and try the other after about a quarter of a second, then use whichever connects first (\"happy eyeballs\"). It hides the failure well. Simpler programs try one address after the other, and hang at the broken one. \"It works in the browser and not in my script\" is often this.",
@@ -90,7 +90,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicLoad,
-		Source: "connection times while downloading (b) · course §5.8",
+		Source: "connection times while downloading (b)",
 		Body: []string{
 			"Every router keeps a queue for when packets arrive faster than they leave. With too much memory, the queue grows long before anything is dropped, and everything waits in it: a call stutters while someone else in the house downloads. This is bufferbloat.",
 			"An idle line hides it. So b first measures the delay, then downloads from the target for 10 seconds at most, and 100 MiB at most, and measures again meanwhile. It asks first, as it uses data.",
@@ -99,7 +99,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicDNS,
-		Source: "your system's resolver, and plumb's own questions from the root · course §7.1 to §7.5",
+		Source: "your system's resolver, and plumb's own questions from the root",
 		Body: []string{
 			"Names are a tree, read from the right. The root servers know who holds com, com's servers know who holds example.com, and those have the answer. Each step is a referral: not me, ask them. An answer from a server that holds the zone is called authoritative.",
 			"Your programs do not do this. They ask a resolver (your router, your provider, a public one), which does it once and remembers. The Names view shows both: what your resolver says, and the walk from the root, as a resolver with an empty cache would do it.",
@@ -108,7 +108,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicNegative,
-		Source: "the answer's code, and an empty answer · course §7.6",
+		Source: "the answer's code, and an empty answer",
 		Body: []string{
 			"NXDOMAIN: the name does not exist, and neither does anything below it. A typing mistake, or a domain that was not renewed. NODATA: the name exists, but has no record of the type asked for, such as a name without an IPv6 address. That one is normal.",
 			"SERVFAIL: the resolver could not find out. The zone's servers are down, or the signatures (DNSSEC) do not verify. The name may well exist.",
@@ -117,7 +117,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicTTL,
-		Source: "each record's TTL · course §7.4, §7.9",
+		Source: "each record's TTL",
 		Body: []string{
 			"Each record says for how many seconds it may be kept: its time to live. Resolvers count it down. After a change, caches keep the old answer until theirs runs out, so for that time different people get different answers. Nothing \"propagates\": the old copies expire.",
 			"Answers also differ for good reasons. Large sites give each region servers nearby. Companies answer differently inside and outside (split DNS). A line in /etc/hosts comes before any resolver. Some resolvers block names, and answer 0.0.0.0.",
@@ -126,7 +126,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicTLS,
-		Source: "plumb's own handshake · course §8.1 to §8.6",
+		Source: "plumb's own handshake",
 		Body: []string{
 			"The handshake does two things: both sides agree on keys that nobody listening can work out, and the server proves who it is with a certificate. TLS 1.3 needs one round trip for it, TLS 1.2 two. Versions 1.0 and 1.1 have known weaknesses, and browsers stopped accepting them in 2020.",
 			"The client says which name it wants (SNI), since one address can hold many sites, and which protocols it speaks (ALPN), which is how HTTP/2 is chosen without another round trip.",
@@ -135,7 +135,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicCerts,
-		Source: "the chain the server sends, checked against this machine's trusted roots · course §8.4, §8.10",
+		Source: "the chain the server sends, checked against this machine's trusted roots",
 		Body: []string{
 			"A certificate says: this key belongs to these names, until this date, signed by that authority. The authority's own certificate is signed by another, up to a root that your system already trusts. The server has to send all of them except the root.",
 			"What goes wrong: it expired, because the renewal stopped working. It is for another name. The server forgot the intermediate one, which some browsers fetch by themselves, so that only other programs fail. It is self-signed. Or the authority is one that this machine does not know, such as a company's own.",
@@ -144,7 +144,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicHTTP,
-		Source: "one GET request, and its redirects · course §9 to §12",
+		Source: "one GET request, and its redirects",
 		Body: []string{
 			"The first digit says it all: 2 worked, 3 is elsewhere, 4 the request is at fault, 5 the server is. 502, 503 and 504 usually come from a proxy in front: it is fine, and what is behind it is not.",
 			"A CDN or a proxy often answers in the server's place, and leaves signs in the headers (Via, CF-Ray, X-Cache, Age). It matters for what you measured: a page from a cache nearby says nothing about the server it came from.",
@@ -153,7 +153,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicTime,
-		Source: "the clock, at each step of the first request · course §3.4, §8.2, §9",
+		Source: "the clock, at each step of the first request",
 		Body: []string{
 			"DNS, TCP, TLS, wait, download: the steps happen one after the other, and the longest is where to look. DNS is your resolver's time. TCP is one round trip. TLS is one or two more. The wait, until the first byte, is one round trip plus the server's thinking. The download depends on size and bandwidth.",
 			"Distance multiplies: with a round trip of 150 ms, a first visit over TLS 1.3 takes 450 ms before the first byte, however fast the server is. More bandwidth does not help; a server nearby does, and so does keeping the connection open.",
@@ -162,7 +162,7 @@ var topics = []learn.Topic{
 	},
 	{
 		Title:  explain.TopicQUIC,
-		Source: "the Alt-Svc header or the HTTPS record, then one UDP packet · course §12",
+		Source: "the Alt-Svc header or the HTTPS record, then one UDP packet",
 		Body: []string{
 			"HTTP/3 runs over QUIC, which does over UDP what TCP and TLS do together, in one round trip instead of two. A lost packet holds up only the stream it belongs to, where in TCP everything behind it waits.",
 			"A server offers it in a header (Alt-Svc) or in DNS (an HTTPS record), and the browser uses it the next time. Some networks drop UDP on port 443. Browsers then stay with HTTP/2, so nothing breaks; it is only slower.",

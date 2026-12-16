@@ -5,6 +5,9 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+### Changed
+- Learn no longer points to sections of a networking course that only plumb's author has.
+
 ## [0.1.3] - 2026-12-16
 
 ### Changed

@@ -64,7 +64,7 @@ Completions: `eval "$(plumb completion bash)"` in `~/.bashrc`, `plumb completion
   `b`, which measures how much a download delays everything else (bufferbloat), after asking.
 - **Names** (`3`): what your resolver answered, and the walk from the root, one server at a time.
 - **Machine** (`4`): this machine's listening ports and connections, and who can reach each port.
-- **Learn** (`5`): what each layer is and how plumb measures it, in the order of a networking course. `w` opens the
+- **Learn** (`5`): what each layer is and how plumb measures it, from the bottom layer up. `w` opens the
   page about whatever is on screen.
 
 ![The path](docs/path.svg)

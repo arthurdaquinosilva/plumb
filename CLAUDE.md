@@ -13,7 +13,8 @@ changes in tuikit, not here.
 
 The user is a software engineer studying low-level programming and networking, and wants polished, professional tools
 that teach. Their course is ../programming-material/networking_and_http_mastery.html: read it for what to explain and in
-which order, and never change it from here. Sections below refer to it.
+which order, and never change it from here. It is the user's own material: plumb never names it or its
+sections, as other people use plumb too. Sections below refer to it.
 
 The user must be able to maintain plumb without Claude: plain code, few dependencies, steps written down, small commits.
 
@@ -32,7 +33,7 @@ it is fine, and a sentence saying why.
 | HTTP | status, redirects, version, proxy or CDN signs, time per phase; whether QUIC gets through | §9–12 |
 
 Views: Overview (with each layer's details), Path, Names, Machine (this machine's listening ports and connections),
-Learn (17 pages in the order of the course; their titles are `explain.Topic*`, a test keeps them in step). Rewind,
+Learn (17 pages from the bottom layer up; their titles are `explain.Topic*`, a test keeps them in step). Rewind,
 palette, help, mouse, `y` copies the verdict.
 
 Commands: `plumb why` (exits 0 works, 1 broken, 2 cannot tell; `--json`, `--busy`), `plumb doctor` (what this machine
