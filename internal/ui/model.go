@@ -25,13 +25,16 @@ import (
 )
 
 // The logo: "plumb" drawn two rows tall with half blocks, in the colours of
-// a brass plumb bob at dusk.
+// a brass plumb bob: amber with a touch of orange at the end, a third of the
+// way to it. Warm and quiet, where the sibling tools' logos are cool.
 var logo = chrome.Logo{
 	Rows: [2][]string{
 		{"█▀█", "█  ", "█ █", "█▀▄▀█", "█▄▄"},
 		{"█▀▀", "█▄▄", "█▄█", "█ ▀ █", "█▄█"},
 	},
-	Colors: func() []lipgloss.Color { return []lipgloss.Color{style.C.Purple, style.C.Pink, style.C.Orange} },
+	Colors: func() []lipgloss.Color {
+		return []lipgloss.Color{style.C.Yellow, style.Ramp(4, style.C.Yellow, style.C.Orange)[1]}
+	},
 }
 
 type tab int
