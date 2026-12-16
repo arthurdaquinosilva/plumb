@@ -5,6 +5,9 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+### Changed
+- The logo runs from the theme's amber to its orange, soft like the sibling tools' logos, instead of ember red.
+
 ## [0.1.2] - 2026-12-16
 
 ### Changed

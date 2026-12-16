@@ -24,24 +24,15 @@ import (
 	"github.com/arthurdaquinosilva/tuikit/widget"
 )
 
-// The logo: "plumb" drawn two rows tall with half blocks, glowing like an
-// ember at the left and cooling to a dark orange at the right. No theme has
-// these colours, so they are chosen here, darker on a light background; the
-// mono theme gets its own plain one.
+// The logo: "plumb" drawn two rows tall with half blocks, warm where the
+// sibling tools' logos are cool, in the theme's own soft colours like theirs:
+// from amber to orange.
 var logo = chrome.Logo{
 	Rows: [2][]string{
 		{"█▀█", "█  ", "█ █", "█▀▄▀█", "█▄▄"},
 		{"█▀▀", "█▄▄", "█▄█", "█ ▀ █", "█▄█"},
 	},
-	Colors: func() []lipgloss.Color {
-		switch {
-		case style.Mono():
-			return []lipgloss.Color{style.C.Orange}
-		case style.Current() == "light":
-			return []lipgloss.Color{"#e04a1f", "#9a3a0c"}
-		}
-		return []lipgloss.Color{"#ff7043", "#b83e0b"}
-	},
+	Colors: func() []lipgloss.Color { return []lipgloss.Color{style.C.Yellow, style.C.Orange} },
 }
 
 type tab int
