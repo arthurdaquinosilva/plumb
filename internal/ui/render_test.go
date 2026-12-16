@@ -117,28 +117,35 @@ func TestEveryScreenFits(t *testing.T) {
 	if testing.Short() {
 		themes = themes[:1]
 	}
-	for _, theme := range themes {
-		t.Run(theme, func(t *testing.T) {
-			profile := termenv.TrueColor
-			if theme == "mono" {
-				profile = termenv.Ascii
-			}
-			frametest.WithTheme(t, theme, profile)
-			for _, d := range probe.DemoTargets {
-				for _, s := range sizes {
-					base := demoModel(t, d.Address, s[0], s[1])
-					for _, sc := range screens {
-						name := fmt.Sprintf("%s %s %dx%d", d.Address, sc.name, s[0], s[1])
-						frame := press(base, strings.Fields(sc.keys)...).View()
-						frametest.Check(t, name, frame, s[0], s[1])
-						if theme == "mono" {
-							frametest.NoColour(t, name, frame)
-						}
+	for _, cards := range style.CardStyles() {
+		for _, theme := range themes {
+			testScreensFit(t, cards, theme)
+		}
+	}
+}
+
+func testScreensFit(t *testing.T, cards, theme string) {
+	t.Run(cards+"/"+theme, func(t *testing.T) {
+		profile := termenv.TrueColor
+		if theme == "mono" {
+			profile = termenv.Ascii
+		}
+		frametest.WithCards(t, cards)
+		frametest.WithTheme(t, theme, profile)
+		for _, d := range probe.DemoTargets {
+			for _, s := range sizes {
+				base := demoModel(t, d.Address, s[0], s[1])
+				for _, sc := range screens {
+					name := fmt.Sprintf("%s %s %dx%d", d.Address, sc.name, s[0], s[1])
+					frame := press(base, strings.Fields(sc.keys)...).View()
+					frametest.Check(t, name, frame, s[0], s[1])
+					if theme == "mono" {
+						frametest.NoColour(t, name, frame)
 					}
 				}
 			}
-		})
-	}
+		}
+	})
 }
 
 // Any size, however odd, and before anything is known.
@@ -335,6 +342,15 @@ func TestBusyAsks(t *testing.T) {
 }
 
 func TestMouse(t *testing.T) {
+	for _, cards := range style.CardStyles() {
+		t.Run(cards, func(t *testing.T) {
+			frametest.WithCards(t, cards)
+			testMouse(t)
+		})
+	}
+}
+
+func testMouse(t *testing.T) {
 	for _, s := range sizes {
 		m := demoModel(t, "shop.example", s[0], s[1])
 		click := func(x, y int) Model {

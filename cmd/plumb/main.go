@@ -55,6 +55,7 @@ type options struct {
 	demo     bool
 	interval time.Duration
 	theme    string
+	cards    string
 	tab      string
 	rewind   time.Duration
 	record   string
@@ -88,6 +89,7 @@ const (
 	configUsage   = "settings `file`"
 	rewindUsage   = "keep this much of the recent past, for [ and ] (`duration`; 0 = off)"
 	intervalUsage = "time between checks of every layer, at least 5s (the path is probed every 2s)"
+	cardsUsage    = "card `style`: bordered, or filled (a background instead of a border)"
 	dohUsage      = "also ask this DNS over HTTPS server (`URL`), to compare its answer with your resolver's"
 )
 
@@ -149,6 +151,7 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 		usage("usage: plumb replay [flags] FILE\n\nplays a recording back in the UI: space pauses, + and - change the speed\n\nflags:\n")
 		fs.Float64Var(&c.speed, "speed", 1, "recorded seconds per second")
 		fs.StringVar(&c.theme, "theme", "", "colour `theme`: "+strings.Join(style.Names(), ", "))
+		fs.StringVar(&c.cards, "cards", "", cardsUsage)
 		fs.DurationVar(&c.rewind, "rewind", defaultRewind, rewindUsage)
 		fs.BoolVar(&c.noMouse, "no-mouse", false, "leave the mouse to the terminal")
 		fs.StringVar(&c.config, "config", config.Path(), configUsage)
@@ -157,6 +160,7 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 		measuring(fs, &c)
 		fs.BoolVar(&c.demo, "demo", false, "follow made-up targets, healthy and broken, instead of real ones")
 		fs.StringVar(&c.theme, "theme", "", "colour `theme`: "+strings.Join(style.Names(), ", ")+" (default dark; mono under NO_COLOR)")
+		fs.StringVar(&c.cards, "cards", "", cardsUsage)
 		fs.StringVar(&c.tab, "tab", "", "`view` at startup: "+strings.Join(config.Tabs, ", "))
 		fs.DurationVar(&c.rewind, "rewind", defaultRewind, rewindUsage)
 		fs.StringVar(&c.record, "record", "", "also record the measurements to `file`, for plumb replay")
@@ -235,6 +239,9 @@ func (c *options) settle() error {
 	if !c.given["theme"] && os.Getenv("NO_COLOR") == "" {
 		c.theme = f.Theme
 	}
+	if !c.given["cards"] {
+		c.cards = f.Cards
+	}
 	if f.Mouse != nil && !*f.Mouse {
 		c.noMouse = true
 	}
@@ -310,6 +317,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runWhy(c, stdout, stderr)
 	case c.headless:
 		return runRecord(c, stderr)
+	}
+	if err := style.SetCards(c.cards); err != nil {
+		fmt.Fprintln(stderr, "plumb:", err)
+		return 2
 	}
 	if err := style.Configure(c.theme); err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)

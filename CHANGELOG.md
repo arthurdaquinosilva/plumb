@@ -5,6 +5,16 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Added
+- `--cards filled` (or `cards = "filled"` in the settings) draws each card on a background barely off the terminal's,
+  instead of a border, as in the sibling tools. Bordered stays the default.
+
+### Fixed
+- In a terminal so short that a layer card had room for its headline but not one line of its explanation, plumb
+  crashed. At the smallest size with filled cards, the overview leaves out "What's happening" to keep all six layers.
+
 ## [0.1.4] - 2026-12-16
 
 ### Changed

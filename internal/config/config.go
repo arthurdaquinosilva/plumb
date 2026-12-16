@@ -32,6 +32,7 @@ import (
 type Config struct {
 	Interval time.Duration // 0 when unset
 	Theme    string
+	Cards    string // bordered or filled
 	Mouse    *bool
 	Tab      string
 	Path     *bool
@@ -60,6 +61,10 @@ const Template = `# plumb configuration. Every setting is optional; command-line
 # Colour theme: dark, light, colorblind or mono (no colour, also chosen by
 # the NO_COLOR environment variable).
 # theme = "dark"
+
+# Cards: bordered, or filled (a background barely off the terminal's,
+# instead of a border).
+# cards = "bordered"
 
 # Mouse support: click cards and tabs, scroll with the wheel.
 # mouse = true
@@ -198,6 +203,8 @@ func (c *Config) set(key, raw string) error {
 	switch key {
 	case "theme":
 		return str(&c.Theme, nil) // style.Configure knows them
+	case "cards":
+		return str(&c.Cards, []string{"bordered", "filled"})
 	case "tab":
 		return str(&c.Tab, Tabs)
 	case "doh":

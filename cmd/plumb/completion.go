@@ -18,7 +18,7 @@ func runCompletion(shell string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "usage: plumb completion bash|zsh|fish")
 		return 2
 	}
-	io.WriteString(stdout, strings.NewReplacer("@TABS@", strings.Join(config.Tabs, " "), "@THEMES@", strings.Join(style.Names(), " "), "@DEMO@", strings.Join(demoNames(), " ")).Replace(script))
+	io.WriteString(stdout, strings.NewReplacer("@TABS@", strings.Join(config.Tabs, " "), "@THEMES@", strings.Join(style.Names(), " "), "@CARDS@", strings.Join(style.CardStyles(), " "), "@DEMO@", strings.Join(demoNames(), " ")).Replace(script))
 	return 0
 }
 
@@ -41,6 +41,7 @@ _plumb() {
     case "$prev" in
         --tab) COMPREPLY=($(compgen -W "@TABS@" -- "$cur")); return ;;
         --theme) COMPREPLY=($(compgen -W "@THEMES@" -- "$cur")); return ;;
+        --cards) COMPREPLY=($(compgen -W "@CARDS@" -- "$cur")); return ;;
         --record|--config|--debug) COMPREPLY=($(compgen -f -- "$cur")); return ;;
         --interval|--duration|--speed|--rewind|--doh) return ;;
     esac
@@ -48,7 +49,7 @@ _plumb() {
     case "$cmd" in
         why) COMPREPLY=($(compgen -W "$measure --demo --json --busy @DEMO@" -- "$cur")) ;;
         record) COMPREPLY=($(compgen -W "$measure --duration" -f -- "$cur")) ;;
-        replay) COMPREPLY=($(compgen -W "--speed --theme --rewind --no-mouse --config" -f -- "$cur")) ;;
+        replay) COMPREPLY=($(compgen -W "--speed --theme --cards --rewind --no-mouse --config" -f -- "$cur")) ;;
         doctor) COMPREPLY=($(compgen -W "--config" -- "$cur")) ;;
         config) COMPREPLY=($(compgen -W "--init --config" -- "$cur")) ;;
         completion) COMPREPLY=($(compgen -W "bash zsh fish" -- "$cur")) ;;
@@ -56,7 +57,7 @@ _plumb() {
             if [[ $COMP_CWORD -eq 1 && "$cur" != -* ]]; then
                 COMPREPLY=($(compgen -W "why doctor record replay config completion" -- "$cur"))
             else
-                COMPREPLY=($(compgen -W "$measure --demo --theme --tab --rewind --record --no-mouse --no-state --version --help" -- "$cur"))
+                COMPREPLY=($(compgen -W "$measure --demo --theme --cards --tab --rewind --record --no-mouse --no-state --version --help" -- "$cur"))
             fi ;;
     esac
 }
@@ -91,11 +92,11 @@ _plumb() {
     case $words[2] in
         why) _arguments $measure '--demo[ask about a made-up target]' '--json[print JSON]' '--busy[also measure the delay while downloading]' '1:address:(@DEMO@)' ;;
         record) _arguments $measure '--duration[stop after]:duration:' '1:address:' '2:file:_files' ;;
-        replay) _arguments '--speed[recorded seconds per second]:speed:' '--theme[colour theme]:theme:(@THEMES@)' '--rewind[how much of the past to keep]:duration:' '--no-mouse[disable mouse support]' '--config[settings file]:file:_files' '1:recording:_files' ;;
+        replay) _arguments '--speed[recorded seconds per second]:speed:' '--theme[colour theme]:theme:(@THEMES@)' '--cards[card style]:style:(@CARDS@)' '--rewind[how much of the past to keep]:duration:' '--no-mouse[disable mouse support]' '--config[settings file]:file:_files' '1:recording:_files' ;;
         doctor) _arguments '--config[settings file]:file:_files' ;;
         config) _arguments '--init[create the settings file]' '--config[settings file]:file:_files' ;;
         completion) _values 'shell' bash zsh fish ;;
-        *) _arguments $measure '--demo[follow made-up targets]' '--theme[colour theme]:theme:(@THEMES@)' '--tab[view at startup]:view:(@TABS@)' \
+        *) _arguments $measure '--demo[follow made-up targets]' '--theme[colour theme]:theme:(@THEMES@)' '--cards[card style]:style:(@CARDS@)' '--tab[view at startup]:view:(@TABS@)' \
             '--rewind[how much of the past to keep]:duration (e.g. 30m, 0 = off):' '--record[also record to a file]:file:_files' \
             '--no-mouse[disable mouse support]' '--no-state[neither restore nor save the view]' '--version[print the version]' '1:address:' ;;
     esac
@@ -132,6 +133,7 @@ complete -c plumb -n "__fish_seen_subcommand_from record" -l duration -x -d 'sto
 complete -c plumb -n "__fish_seen_subcommand_from record replay" -F
 complete -c plumb -n "__fish_seen_subcommand_from replay" -l speed -x -d 'recorded seconds per second'
 complete -c plumb -n "__fish_seen_subcommand_from replay; or $ui" -l theme -x -a '@THEMES@' -d 'colour theme'
+complete -c plumb -n "__fish_seen_subcommand_from replay; or $ui" -l cards -x -a '@CARDS@' -d 'card style'
 complete -c plumb -n "__fish_seen_subcommand_from replay; or $ui" -l rewind -x -d 'how much of the past to keep'
 complete -c plumb -n "__fish_seen_subcommand_from replay; or $ui" -l no-mouse -d 'disable mouse support'
 complete -c plumb -n "$ui" -l tab -x -a '@TABS@' -d 'view at startup'

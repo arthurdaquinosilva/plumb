@@ -436,21 +436,21 @@ func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 		}
 	case tabPath:
 		if p := m.shown().r.Path; p != nil {
-			clickRow(&m.hop, y-tableTop, len(p.Hops), m.pathRows())
+			clickRow(&m.hop, y-tableTop(), len(p.Hops), m.pathRows())
 		}
 	case tabNames:
 		if d := m.shown().r.DNS; d != nil {
-			clickRow(&m.step, y-m.answersHeight()-1-tableTop, len(d.Walk), m.walkRows())
+			clickRow(&m.step, y-m.answersHeight()-1-tableTop(), len(d.Walk), m.walkRows())
 		}
 	case tabMachine:
-		clickRow(&m.sock, y-tableTop, len(m.socketRows()), m.machineRows())
+		clickRow(&m.sock, y-tableTop(), len(m.socketRows()), m.machineRows())
 	}
 	return m, nil
 }
 
-// tableTop is the first row of a table in its card: after the border, the
-// padding and the column titles.
-const tableTop = 3
+// tableTop is the first row of a table in its card: after the card's top
+// and the column titles. A function, as the card style may change the top.
+func tableTop() int { return widget.CardTop + 1 }
 
 func clickRow(c *widget.Cursor, row, n, rows int) {
 	if row >= 0 && row < rows && c.Offset+row < n {

@@ -40,6 +40,12 @@ func (m Model) layout() ovLayout {
 	if w < 100 || h < 28 {
 		l.rowH = explain.Layers + widget.CardChrome
 		l.happH = h - l.rowH - layout.GapY
+		if l.happH < widget.CardChrome+1 {
+			// Too short for even one line of it: the layers matter more,
+			// and their marks still say what is wrong.
+			l.happH, l.rowH = 0, h
+			return l
+		}
 		if rest := l.happH - widget.CardChrome - min(lines, 4); rest >= 6+layout.GapY {
 			l.timeH = rest - layout.GapY
 			l.happH -= rest
@@ -62,9 +68,11 @@ func (m Model) layout() ovLayout {
 // layerAt is the layer drawn at a place of the body.
 func (m Model) layerAt(x, y int) (explain.Layer, bool) {
 	l := m.layout()
-	y -= l.happH + layout.GapY
+	if l.happH > 0 {
+		y -= l.happH + layout.GapY
+	}
 	if !l.grid {
-		y -= 2 // the border and the padding
+		y -= widget.CardTop
 		return explain.Layer(y), y >= 0 && y < explain.Layers
 	}
 	row := y / (l.rowH + layout.GapY)
@@ -195,7 +203,9 @@ func (m Model) layerCard(l explain.Layer, w, h int) string {
 	}
 	facts := m.facts(l, inner)
 	room := rows - len(body)
-	if len(why) > room {
+	if room <= 0 {
+		why = nil // only the headline fits
+	} else if len(why) > room {
 		why = why[:room]
 		why[room-1] = format.Truncate(why[room-1]+" …", inner)
 		if layout.Width(why[room-1]) == inner && !strings.HasSuffix(why[room-1], "…") {

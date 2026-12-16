@@ -125,8 +125,8 @@ what it knows. They contain this machine's addresses and the routers near it, wh
 
 ## Settings
 
-`plumb config --init` writes `~/.config/plumb/config.toml` with every setting explained: the interval, theme, mouse,
-startup view, whether to follow the path, a DNS over HTTPS server to compare with, and how much to rewind. Flags win.
+`plumb config --init` writes `~/.config/plumb/config.toml` with every setting explained: the interval, theme, cards
+(bordered, or filled: a background instead of a border), mouse, startup view, whether to follow the path, a DNS over HTTPS server to compare with, and how much to rewind. Flags win.
 plumb remembers the view you left; it never saves the addresses you followed.
 
 ## How it works

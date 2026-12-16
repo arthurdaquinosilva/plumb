@@ -9,14 +9,14 @@ import (
 )
 
 func TestParse(t *testing.T) {
-	c, err := Parse(strings.NewReader("interval = \"10s\" # often\ntheme='light'\nmouse = false\ntab = \"path\"\npath = false\ndoh = \"https://x/#y\"\nrewind = \"0\"\n"))
+	c, err := Parse(strings.NewReader("interval = \"10s\" # often\ntheme='light'\ncards = \"filled\"\nmouse = false\ntab = \"path\"\npath = false\ndoh = \"https://x/#y\"\nrewind = \"0\"\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Interval != 10*time.Second || c.Theme != "light" || *c.Mouse || c.Tab != "path" || *c.Path || c.DoH != "https://x/#y" || *c.Rewind != 0 || !c.ShouldRemember() {
+	if c.Interval != 10*time.Second || c.Theme != "light" || c.Cards != "filled" || *c.Mouse || c.Tab != "path" || *c.Path || c.DoH != "https://x/#y" || *c.Rewind != 0 || !c.ShouldRemember() {
 		t.Errorf("%+v", c)
 	}
-	for _, bad := range []string{"x = 1", "theme", "theme = dark", "tab = \"nowhere\"", "interval = \"1s\"", "interval = \"soon\"", "rewind = \"-1s\"", "mouse = yes", "mouse = true\nmouse = false"} {
+	for _, bad := range []string{"x = 1", "theme", "theme = dark", "cards = \"round\"", "tab = \"nowhere\"", "interval = \"1s\"", "interval = \"soon\"", "rewind = \"-1s\"", "mouse = yes", "mouse = true\nmouse = false"} {
 		if _, err := Parse(strings.NewReader(bad)); err == nil || !strings.Contains(err.Error(), "line") {
 			t.Errorf("%q: %v", bad, err)
 		}
@@ -33,7 +33,7 @@ func TestTemplate(t *testing.T) {
 			n++
 		}
 	}
-	if _, err := Parse(strings.NewReader(b.String())); err != nil || n != 8 {
+	if _, err := Parse(strings.NewReader(b.String())); err != nil || n != 9 {
 		t.Errorf("%d settings, %v", n, err)
 	}
 }
