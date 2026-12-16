@@ -24,16 +24,23 @@ import (
 	"github.com/arthurdaquinosilva/tuikit/widget"
 )
 
-// The logo: "plumb" drawn two rows tall with half blocks, in the colours of
-// a brass plumb bob: amber with a touch of orange at the end, a third of the
-// way to it. Warm and quiet, where the sibling tools' logos are cool.
+// The logo: "plumb" drawn two rows tall with half blocks, glowing like an
+// ember at the left and cooling to a dark orange at the right. No theme has
+// these colours, so they are chosen here, darker on a light background; the
+// mono theme gets its own plain one.
 var logo = chrome.Logo{
 	Rows: [2][]string{
 		{"█▀█", "█  ", "█ █", "█▀▄▀█", "█▄▄"},
 		{"█▀▀", "█▄▄", "█▄█", "█ ▀ █", "█▄█"},
 	},
 	Colors: func() []lipgloss.Color {
-		return []lipgloss.Color{style.C.Yellow, style.Ramp(4, style.C.Yellow, style.C.Orange)[1]}
+		switch {
+		case style.Mono():
+			return []lipgloss.Color{style.C.Orange}
+		case style.Current() == "light":
+			return []lipgloss.Color{"#e04a1f", "#9a3a0c"}
+		}
+		return []lipgloss.Color{"#ff7043", "#b83e0b"}
 	},
 }
 
