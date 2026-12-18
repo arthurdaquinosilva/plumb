@@ -13,6 +13,9 @@ import (
 // tcp judges the connections.
 func (j *judge) tcp() Verdict {
 	t := j.r.TCP
+	if v, ok := j.noneOfOnly(); ok {
+		return v
+	}
 	if t == nil || len(t.Attempts) == 0 {
 		return j.waiting(TCP)
 	}
@@ -90,6 +93,22 @@ func outcomeText(o string) string {
 		return "closes the connection at once"
 	}
 	return "fails"
+}
+
+// noneOfOnly is the verdict when only one kind of address was asked for
+// (-4, -6) and the name has none of that kind.
+func (j *judge) noneOfOnly() (Verdict, bool) {
+	n, d := j.r.Only, j.r.DNS
+	if n == 0 || d == nil || len(d.Addrs) == 0 || len(ofFamily(d.Addrs, n)) > 0 {
+		return Verdict{}, false
+	}
+	other := 10 - n
+	name := j.r.Target.Host
+	v := Verdict{Broken, fmt.Sprintf("no IPv%d", n), fmt.Sprintf("-%d", n),
+		fmt.Sprintf("You asked for IPv%d only (-%d), and %s has only IPv%d addresses: %s. Without -%d, plumb would connect to them.", n, n, name, other, addrList(d.Addrs), n)}
+	j.say(Broken, TCP, TopicFamilies, fmt.Sprintf("%s has no IPv%d address, and -%d asks for IPv%d only.", name, n, n, n),
+		fmt.Sprintf("Its addresses are all IPv%d: %s. Many sites still have no IPv6 address, and a few have no IPv4 one. Leave out -%d to use the ones it has.", other, addrList(d.Addrs), n))
+	return v, true
 }
 
 // noConnection explains why no address accepts connections. The most

@@ -126,6 +126,11 @@ func Judge(r *report.Report, now time.Time) Judgement {
 		fixed.TCP = &tcp
 		r = &fixed
 	}
+	if r.Only != 0 && r.Only != 4 && r.Only != 6 {
+		fixed := *r
+		fixed.Only = 0
+		r = &fixed
+	}
 	j := &judge{r: r, now: now}
 	v := &j.out.Layers
 	v[Local] = j.local()

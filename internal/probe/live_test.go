@@ -32,6 +32,9 @@ func local(addrs ...string) *Live {
 			if strings.HasPrefix(name, "missing.") {
 				return nil, &net.DNSError{Err: "no such host", IsNotFound: true}
 			}
+			if strings.HasPrefix(name, "six.") {
+				return []netip.Addr{netip.MustParseAddr("::1")}, nil
+			}
 			if len(addrs) == 0 {
 				return []netip.Addr{netip.MustParseAddr("127.0.0.1")}, nil
 			}
@@ -244,6 +247,38 @@ func TestFamiliesSideBySide(t *testing.T) {
 	}
 }
 
+// -4 and -6 keep the whole DNS answer but connect over one family only, and
+// a name with none of that family is not connected to at all.
+func TestOnlyOneFamily(t *testing.T) {
+	p := listen(t, func(c net.Conn) { c.Close() }) // on 127.0.0.1 only
+	for _, c := range []struct {
+		only  int
+		addrs []string
+		want  string // the addresses tried, or "" for none
+	}{
+		{4, []string{"::1", "127.0.0.1"}, "127.0.0.1"},
+		{6, []string{"::1", "127.0.0.1"}, "::1"},
+		{4, []string{"::1"}, ""},
+		{0, []string{"::1", "127.0.0.1"}, "::1 127.0.0.1"},
+	} {
+		l := local(c.addrs...)
+		l.Only = c.only
+		r := l.Once(context.Background(), parse(t, "tcp://shop.example:"+p))
+		if r.Only != c.only || len(r.DNS.Addrs) != len(c.addrs) || !r.Done {
+			t.Errorf("-%d %v: only %d, DNS %v", c.only, c.addrs, r.Only, r.DNS.Addrs)
+		}
+		var tried []string
+		if r.TCP != nil {
+			for _, a := range r.TCP.Attempts {
+				tried = append(tried, a.Addr.Addr().String())
+			}
+		}
+		if got := strings.Join(tried, " "); got != c.want {
+			t.Errorf("-%d %v: tried %q, want %q", c.only, c.addrs, got, c.want)
+		}
+	}
+}
+
 func TestNameNotFound(t *testing.T) {
 	r := local().Once(context.Background(), parse(t, "missing.example"))
 	if r.DNS.Failure != "notfound" || r.TCP != nil || !r.Done {
@@ -272,6 +307,8 @@ func TestRedirects(t *testing.T) {
 			w.WriteHeader(http.StatusFound)
 		case "/gone":
 			http.Redirect(w, r, "http://missing.example/", http.StatusFound)
+		case "/six":
+			http.Redirect(w, r, "http://six.example/", http.StatusFound)
 		}
 	}))
 	defer s.Close()
@@ -297,6 +334,12 @@ func TestRedirects(t *testing.T) {
 		if h := get(path); !strings.Contains(h.Stopped, want) {
 			t.Errorf("%s: %+v", path, h)
 		}
+	}
+	// Under -4, a redirect to a name with only IPv6 addresses stops there.
+	four := local()
+	four.Only = 4
+	if h := four.Once(context.Background(), parse(t, base+"/six")).HTTP; h == nil || !strings.Contains(h.Stopped, "no IPv4 address (-4)") {
+		t.Errorf("-4 followed a redirect to IPv6: %+v", h)
 	}
 }
 

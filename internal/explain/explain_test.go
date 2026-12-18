@@ -241,6 +241,33 @@ func TestNotReached(t *testing.T) {
 	}
 }
 
+// -4 with a name that has only IPv6 addresses: the DNS answer is fine, and
+// the TCP layer says that there is nothing of the kind asked for.
+func TestOnlyOneFamily(t *testing.T) {
+	v6 := []netip.Addr{netip.MustParseAddr("2001:db8::1")}
+	_, j := demo(t, "shop.example", func(r *report.Report) {
+		r.Only, r.DNS.Addrs = 4, v6
+		r.Path, r.TCP, r.TLS, r.HTTP, r.QUIC, r.MTU = nil, nil, nil, nil, nil, nil
+	})
+	if j.Layers[DNS].Status != Fine || j.Layers[TCP].Status != Broken || j.Layers[TCP].Headline != "no IPv4" ||
+		j.Layers[Path].Status != NotReached || j.Layers[TLS].Status != NotReached || j.Status != Broken {
+		t.Errorf("%+v", j.Layers)
+	}
+	if len(j.Findings) == 0 || !strings.Contains(j.Findings[0].Title, "no IPv4 address, and -4") {
+		t.Errorf("%+v", j.Findings)
+	}
+	// With addresses of both kinds, DNS says which are used.
+	_, j = demo(t, "shop.example", func(r *report.Report) { r.Only = 6 })
+	if !strings.Contains(j.Layers[DNS].Why, "Only the IPv6 ones are used (-6).") || j.Layers[TCP].Status != Fine {
+		t.Errorf("%+v", j.Layers[DNS])
+	}
+	// A recording may say anything.
+	_, j = demo(t, "shop.example", func(r *report.Report) { r.Only = 5 })
+	if strings.Contains(j.Layers[DNS].Why, "Only") {
+		t.Errorf("only 5: %+v", j.Layers[DNS])
+	}
+}
+
 // What a wrong address does is not explained: its cause is.
 func TestOneCauseOneFinding(t *testing.T) {
 	_, j := demo(t, "blocked.example", nil)

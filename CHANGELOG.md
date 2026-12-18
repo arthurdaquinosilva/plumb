@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+### Added
+- `-4` and `-6` use only IPv4, or only IPv6, addresses: the path, the connections, TLS and HTTP, redirects included,
+  while the name is still looked up in full. The header says "IPv4 only", and a name without that kind of address
+  says so instead of being tried. Without them plumb chooses as a browser would, usually IPv6.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

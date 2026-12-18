@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -76,6 +77,10 @@ func (l *Live) request(ctx context.Context, t target.Target, to netip.Addr, look
 			cancel()
 			if err != nil || len(addrs) == 0 {
 				out.Stopped = "the redirect leads to " + n.Hostname() + ", whose address was not found"
+				return out
+			}
+			if addrs = Only(addrs, l.Only); len(addrs) == 0 {
+				out.Stopped = fmt.Sprintf("the redirect leads to %s, which has no IPv%d address (-%d)", n.Hostname(), l.Only, l.Only)
 				return out
 			}
 			to = addrs[0]

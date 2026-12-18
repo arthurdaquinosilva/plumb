@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -294,6 +295,26 @@ func TestRewindForgets(t *testing.T) {
 	m.take(r)
 	if len(m.history) > 1 {
 		t.Errorf("%d kept after an hour", len(m.history))
+	}
+}
+
+// Under -4, the header says so, and a name with only IPv6 addresses gets a
+// TCP card that says why nothing was tried.
+func TestOnlyOneFamily(t *testing.T) {
+	m := demoModel(t, "shop.example", 120, 36)
+	r := m.last.r
+	r.Only, r.DNS.Addrs = 4, []netip.Addr{netip.MustParseAddr("2001:db8::1")}
+	r.Path, r.TCP, r.TLS, r.HTTP, r.QUIC, r.MTU = nil, nil, nil, nil, nil, nil
+	m.take(r)
+	for _, s := range sizes {
+		next, _ := m.Update(tea.WindowSizeMsg{Width: s[0], Height: s[1]})
+		frametest.Check(t, fmt.Sprintf("-4 %dx%d", s[0], s[1]), next.(Model).View(), s[0], s[1])
+	}
+	v := ansi.Strip(m.View())
+	for _, want := range []string{"IPv4 only", "no IPv4", "no IPv4 address, and -4 asks for IPv4 only"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("no %q in\n%s", want, v)
+		}
 	}
 }
 

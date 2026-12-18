@@ -28,6 +28,7 @@ plumb example.com                  # https on port 443
 plumb http://example.com/page      # one page, in clear text
 plumb db.example.com:5432          # any TCP port: no TLS, no HTTP
 plumb tls://mail.example.com:993   # TCP and TLS
+plumb -4 example.com               # IPv4 only: the path, the connections and the request (-6: IPv6 only)
 plumb --demo                       # made-up targets, healthy and broken; nothing is sent
 plumb why example.com              # the verdict without the UI: exits 0, 1 or 2
 plumb doctor                       # what plumb can measure on this machine, sending nothing
@@ -81,8 +82,8 @@ by default or when you press `r`:
 - **DNS.** Your system resolver is asked for the name's A, AAAA and HTTPS records. Every 10 minutes, one question goes
   to a root server and one to each name server on the way down. Names that only exist on your network (such as
   `printer.local`) are never sent to the root servers. With `--doh URL`, one question goes to that server too.
-- **TCP.** One connection to each of at most two IPv4 and two IPv6 addresses of the target, on its port. All but the
-  one used are closed at once.
+- **TCP.** One connection to each of at most two IPv4 and two IPv6 addresses of the target, on its port (with `-4` or
+  `-6`, of that kind only). All but the one used are closed at once.
 - **TLS.** One handshake. If the server refuses it, one more allowing only TLS 1.0 and 1.1, to say whether it speaks
   nothing newer. Nothing is sent over a connection whose certificate does not verify.
 - **HTTP.** One `GET`, without cookies or credentials, reading at most 256 KiB and following at most 5 redirects. A
@@ -91,7 +92,8 @@ by default or when you press `r`:
 
 The path: one probe per hop every 2 seconds, up to 30 hops (ICMP echo on macOS, UDP on Linux), and on the first
 round a few larger probes that may not be split, to find the path MTU. Routers' names are asked of your system
-resolver (reverse DNS). `--no-path` turns all of this off.
+resolver (reverse DNS). `--no-path` turns all of this off. The path goes to the address the connection used, as a
+browser would choose it: usually IPv6 when the target has it, and the other kind with `-4` or `-6`.
 
 `b` in the UI and `plumb why --busy` download from the target for at most 10 seconds and 100 MiB, after asking.
 

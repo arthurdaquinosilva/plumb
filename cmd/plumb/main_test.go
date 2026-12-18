@@ -96,6 +96,10 @@ func TestRunExitStatus(t *testing.T) {
 		{[]string{"config"}, 0, "not created yet"},
 		{[]string{"doctor"}, 0, "Nothing was sent"},
 		{[]string{"replay", "/nonexistent.plumb"}, 1, ""},
+		{[]string{"why", "-4", "::1"}, 2, ""},                // an IPv6 address under -4
+		{[]string{"why", "-6", "127.0.0.1"}, 2, ""},          // and the other way round
+		{[]string{"why", "-4", "-6", "shop.example"}, 2, ""}, // nothing left to use
+		{[]string{"record", "-4", "::1", "/dev/null"}, 2, ""},
 	} {
 		var out, errs bytes.Buffer
 		if code := run(c.args, &out, &errs); code != c.code || !strings.Contains(out.String(), c.out) {
@@ -119,13 +123,18 @@ func TestEveryFlagIsDocumented(t *testing.T) {
 				continue
 			}
 			name := strings.TrimLeft(f[0], "-")
-			if !strings.Contains(string(man), `\-\-`+strings.ReplaceAll(name, "-", `\-`)) {
+			// -4 and -6 are written with one dash, as other programs do.
+			dashes, fishOpt := "--", "-l "
+			if len(name) == 1 {
+				dashes, fishOpt = "-", "-o "
+			}
+			if !strings.Contains(string(man), strings.Repeat(`\-`, len(dashes))+strings.ReplaceAll(name, "-", `\-`)) {
 				t.Errorf("%v: --%s is not in docs/plumb.1", args, name)
 			}
 			for sh, script := range map[string]string{"bash": bashCompletion, "zsh": zshCompletion, "fish": fishCompletion} {
-				want := "--" + name
+				want := dashes + name
 				if sh == "fish" {
-					want = "-l " + name
+					want = fishOpt + name
 				}
 				if !strings.Contains(script, want) {
 					t.Errorf("%v: --%s is not in the %s completion", args, name, sh)

@@ -106,6 +106,9 @@ func (j *judge) dns() Verdict {
 	}
 	v := Verdict{Status: Fine, Headline: Ms(d.Time), Note: plural(len(d.Addrs), "address")}
 	v.Why = fmt.Sprintf("The system's resolver says %s is at %s.", name, addrList(d.Addrs))
+	if n := j.r.Only; n != 0 && len(ofFamily(d.Addrs, n)) > 0 {
+		v.Why += fmt.Sprintf(" Only the IPv%d ones are used (-%d).", n, n)
+	}
 	if ttl, ok := lowestTTL(d); ok {
 		v.Why += fmt.Sprintf(" Caches may keep that for %s more.", seconds(ttl))
 	}
@@ -306,6 +309,9 @@ var nowhere = Verdict{NotReached, "not reached", "", "The address DNS gave is no
 func (j *judge) path() Verdict {
 	p := j.r.Path
 	if p == nil {
+		if n := j.r.Only; n != 0 && j.r.DNS != nil && len(j.r.DNS.Addrs) > 0 && len(ofFamily(j.r.DNS.Addrs, n)) == 0 {
+			return Verdict{NotReached, "not traced", "", fmt.Sprintf("There is no IPv%d address to trace the path to.", n)}
+		}
 		return j.waiting(Path)
 	}
 	if p.Err != "" && len(p.Hops) == 0 {
@@ -500,4 +506,15 @@ func slowToAnswer(p *report.Path, i int) bool {
 		}
 	}
 	return false
+}
+
+// ofFamily keeps the addresses of family 4 or 6.
+func ofFamily(addrs []netip.Addr, family int) []netip.Addr {
+	var out []netip.Addr
+	for _, a := range addrs {
+		if a.Is4() == (family == 4) {
+			out = append(out, a)
+		}
+	}
+	return out
 }

@@ -13,7 +13,6 @@ import (
 	"github.com/arthurdaquinosilva/plumb/internal/explain"
 	"github.com/arthurdaquinosilva/plumb/internal/probe"
 	"github.com/arthurdaquinosilva/plumb/internal/report"
-	"github.com/arthurdaquinosilva/plumb/internal/target"
 )
 
 // The exit statuses of plumb why.
@@ -35,7 +34,7 @@ func exitFor(s explain.Status) int {
 }
 
 func runWhy(c options, stdout, stderr io.Writer) int {
-	t, err := target.Parse(c.address)
+	t, err := c.parseTarget()
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", clean.Text(err.Error()))
 		return whyNoIdea

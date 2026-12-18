@@ -23,15 +23,18 @@ type Report struct {
 	Time   time.Time     `json:"time"`
 	Check  int           `json:"check"`          // how many times the layers were measured, this one included
 	Done   bool          `json:"done,omitempty"` // this check is complete; the path goes on
-	Local  *Local        `json:"local,omitempty"`
-	DNS    *DNS          `json:"dns,omitempty"`
-	Path   *Path         `json:"path,omitempty"`
-	TCP    *TCP          `json:"tcp,omitempty"`
-	TLS    *TLS          `json:"tls,omitempty"`
-	HTTP   *HTTP         `json:"http,omitempty"`
-	QUIC   *QUIC         `json:"quic,omitempty"`
-	MTU    *MTU          `json:"mtu,omitempty"`
-	Load   *Load         `json:"load,omitempty"`
+	// Only is 4 or 6 when only that kind of address was used (-4, -6): the
+	// DNS answer is whole, the connections and the path use that kind only.
+	Only  int    `json:"only,omitempty"`
+	Local *Local `json:"local,omitempty"`
+	DNS   *DNS   `json:"dns,omitempty"`
+	Path  *Path  `json:"path,omitempty"`
+	TCP   *TCP   `json:"tcp,omitempty"`
+	TLS   *TLS   `json:"tls,omitempty"`
+	HTTP  *HTTP  `json:"http,omitempty"`
+	QUIC  *QUIC  `json:"quic,omitempty"`
+	MTU   *MTU   `json:"mtu,omitempty"`
+	Load  *Load  `json:"load,omitempty"`
 }
 
 // Local is this machine's side.
@@ -312,6 +315,9 @@ func (r Report) Clean() Report {
 	clean.All(&out)
 	if t := out.TCP; t != nil && (t.Chosen < -1 || t.Chosen >= len(t.Attempts)) {
 		t.Chosen = -1 // a recording may say anything
+	}
+	if out.Only != 4 && out.Only != 6 {
+		out.Only = 0
 	}
 	return out
 }

@@ -37,8 +37,8 @@ Learn (17 pages from the bottom layer up; their titles are `explain.Topic*`, a t
 palette, help, mouse, `y` copies the verdict.
 
 Commands: `plumb why` (exits 0 works, 1 broken, 2 cannot tell; `--json`, `--busy`), `plumb doctor` (what this machine
-allows, sending nothing), `plumb record`/`replay`, `plumb config`, `plumb completion`. `--demo` has 14 made-up targets
-(`probe.DemoTargets`). HTTP/3 is only a QUIC version-negotiation probe: no HTTP/3 request, no QUIC dependency.
+allows, sending nothing), `plumb record`/`replay`, `plumb config`, `plumb completion`. `-4`/`-6` use one kind of
+address only (the DNS answer stays whole; `Report.Only`). `--demo` has 14 made-up targets (`probe.DemoTargets`). HTTP/3 is only a QUIC version-negotiation probe: no HTTP/3 request, no QUIC dependency.
 
 Not planned: packet capture (needs root, and Wireshark exists), scanning ports or networks, and being an HTTP client
 (../http-term sends requests; pulse shows how much traffic there is).

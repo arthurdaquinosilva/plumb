@@ -19,6 +19,7 @@ type Live struct {
 	Interval  time.Duration // between checks; DefaultInterval when 0
 	UserAgent string
 	NoPath    bool   // send no traceroute and path MTU probes
+	Only      int    // 4 or 6: use only that kind of address (-4, -6); 0 both
 	DoH       string // also ask this DNS over HTTPS server
 	// Trace, when set, is told of each step and how long it took.
 	Trace func(what string, took time.Duration, detail string)
@@ -78,7 +79,7 @@ func (l *Live) Watch(ctx context.Context, t target.Target, again <-chan struct{}
 	if every == 0 {
 		every = DefaultInterval
 	}
-	b := &board{r: report.Report{Target: t}, emit: emit, ctx: ctx}
+	b := &board{r: report.Report{Target: t, Only: l.Only}, emit: emit, ctx: ctx}
 	var tracer sync.WaitGroup
 	defer tracer.Wait()
 	var dest netip.Addr // of the path being traced
@@ -110,7 +111,7 @@ func (l *Live) Watch(ctx context.Context, t target.Target, again <-chan struct{}
 
 // Once implements Source.
 func (l *Live) Once(ctx context.Context, t target.Target) report.Report {
-	b := &board{r: report.Report{Target: t}, ctx: ctx}
+	b := &board{r: report.Report{Target: t, Only: l.Only}, ctx: ctx}
 	var tracer sync.WaitGroup
 	l.check(ctx, b, true, func(a netip.Addr) {
 		if !l.NoPath {
@@ -167,7 +168,8 @@ func (l *Live) check(ctx context.Context, b *board, fresh bool, trace func(netip
 			})
 		}
 	}
-	if len(found.Addrs) == 0 {
+	use := Only(found.Addrs, l.Only)
+	if len(use) == 0 { // no address at all, or none of the kind asked for
 		b.update(func(r *report.Report) {
 			r.Local = local
 			r.TCP, r.TLS, r.HTTP, r.QUIC, r.Path, r.MTU = nil, nil, nil, nil, nil, nil
@@ -175,7 +177,7 @@ func (l *Live) check(ctx context.Context, b *board, fresh bool, trace func(netip
 		return
 	}
 
-	addrs, more := pick(found.Addrs)
+	addrs, more := pick(use)
 	local = l.local(t, addrs)
 	b.update(func(r *report.Report) { r.Local = local })
 
@@ -219,6 +221,20 @@ func (l *Live) check(ctx context.Context, b *board, fresh bool, trace func(netip
 		q := l.quic(ctx, netip.AddrPortFrom(to, t.Port), h.Hops[0], b.get().DNS)
 		b.update(func(r *report.Report) { r.QUIC = q })
 	}
+}
+
+// Only keeps the addresses of family 4 or 6, in their order; 0 keeps all.
+func Only(addrs []netip.Addr, family int) []netip.Addr {
+	if family == 0 {
+		return addrs
+	}
+	var out []netip.Addr
+	for _, a := range addrs {
+		if a.Is4() == (family == 4) {
+			out = append(out, a)
+		}
+	}
+	return out
 }
 
 // pick chooses the addresses to try: the first few of each family, in the

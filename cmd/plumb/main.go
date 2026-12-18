@@ -20,6 +20,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/muesli/termenv"
 
+	"github.com/arthurdaquinosilva/plumb/internal/clean"
 	"github.com/arthurdaquinosilva/plumb/internal/config"
 	"github.com/arthurdaquinosilva/plumb/internal/conns"
 	"github.com/arthurdaquinosilva/plumb/internal/probe"
@@ -60,6 +61,8 @@ type options struct {
 	rewind   time.Duration
 	record   string
 	noPath   bool
+	four     bool // -4
+	six      bool // -6
 	doh      string
 	debug    string
 	noMouse  bool
@@ -99,9 +102,37 @@ var errUsage = errors.New("usage")
 func measuring(fs *flag.FlagSet, c *options) {
 	fs.DurationVar(&c.interval, "interval", probe.DefaultInterval, intervalUsage)
 	fs.BoolVar(&c.noPath, "no-path", false, "send no traceroute or path MTU probes")
+	fs.BoolVar(&c.four, "4", false, "use only IPv4 addresses: for the path, the connections and the request")
+	fs.BoolVar(&c.six, "6", false, "use only IPv6 addresses: for the path, the connections and the request")
 	fs.StringVar(&c.doh, "doh", "", dohUsage)
 	fs.StringVar(&c.debug, "debug", "", "log every step and how long it took to `file`")
 	fs.StringVar(&c.config, "config", config.Path(), configUsage)
+}
+
+// only is 4 or 6 under -4 or -6, and 0 otherwise.
+func (c options) only() int {
+	switch {
+	case c.four:
+		return 4
+	case c.six:
+		return 6
+	}
+	return 0
+}
+
+// parseTarget is the address asked for, of the kind -4 or -6 asks for.
+func (c options) parseTarget() (target.Target, error) {
+	t, err := target.Parse(c.address)
+	if err != nil {
+		return t, err
+	}
+	if c.four && c.six {
+		return t, errors.New("-4 and -6 together leave no address to use")
+	}
+	if n := c.only(); n != 0 && t.IP.IsValid() && t.IP.Is4() != (n == 4) {
+		return t, fmt.Errorf("%s is an IPv%d address, and -%d asks for IPv%d only", t.IP, 10-n, n, n)
+	}
+	return t, nil
 }
 
 func parseArgs(args []string, stderr io.Writer) (options, error) {
@@ -274,7 +305,7 @@ func (c *options) session() config.State {
 
 // live is the source that measures, set up as the options say.
 func (c *options) live(stderr io.Writer) (*probe.Live, func(), error) {
-	l := &probe.Live{Interval: c.interval, NoPath: c.noPath, DoH: c.doh, UserAgent: "plumb/" + version}
+	l := &probe.Live{Interval: c.interval, NoPath: c.noPath, Only: c.only(), DoH: c.doh, UserAgent: "plumb/" + version}
 	if c.debug == "" {
 		return l, func() {}, nil
 	}
@@ -332,9 +363,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		opts.Interval = probe.DefaultInterval
 	}
 	if c.address != "" {
-		t, err := target.Parse(c.address)
+		t, err := c.parseTarget()
 		if err != nil {
-			fmt.Fprintln(stderr, "plumb:", err)
+			fmt.Fprintln(stderr, "plumb:", clean.Text(err.Error()))
 			return 2
 		}
 		opts.Target = t

@@ -86,6 +86,7 @@ var topics = []learn.Topic{
 			"A name can have IPv4 addresses (A) and IPv6 ones (AAAA), and they are two networks: each has its own routes, and one can be broken while the other works.",
 			"Browsers start with one and try the other after about a quarter of a second, then use whichever connects first (\"happy eyeballs\"). It hides the failure well. Simpler programs try one address after the other, and hang at the broken one. \"It works in the browser and not in my script\" is often this.",
 			"No IPv6 route here is normal on many networks, and costs nothing: the system knows at once, and nobody waits.",
+			"plumb follows the path to the address it connected to, usually the IPv6 one when both work. To see the other, start it with -4 (IPv4 only) or -6 (IPv6 only): the name is still looked up in full, and everything after uses that kind.",
 		},
 	},
 	{

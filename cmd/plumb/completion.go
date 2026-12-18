@@ -45,7 +45,7 @@ _plumb() {
         --record|--config|--debug) COMPREPLY=($(compgen -f -- "$cur")); return ;;
         --interval|--duration|--speed|--rewind|--doh) return ;;
     esac
-    local measure="--interval --no-path --doh --debug --config"
+    local measure="--interval --no-path -4 -6 --doh --debug --config"
     case "$cmd" in
         why) COMPREPLY=($(compgen -W "$measure --demo --json --busy @DEMO@" -- "$cur")) ;;
         record) COMPREPLY=($(compgen -W "$measure --duration" -f -- "$cur")) ;;
@@ -81,6 +81,8 @@ _plumb() {
     measure=(
         '--interval[time between checks]:duration (e.g. 30s):'
         '--no-path[send no traceroute or path MTU probes]'
+        '(-6)-4[use only IPv4 addresses]'
+        '(-4)-6[use only IPv6 addresses]'
         '--doh[also ask this DNS over HTTPS server]:URL:'
         '--debug[log every step]:file:_files'
         '--config[settings file]:file:_files'
@@ -123,6 +125,8 @@ complete -c plumb -n "$ui" -a config -d 'show or create settings'
 complete -c plumb -n "$ui" -a completion -d 'print a completion script'
 complete -c plumb -n "$measure" -l interval -x -d 'time between checks'
 complete -c plumb -n "$measure" -l no-path -d 'send no traceroute or path MTU probes'
+complete -c plumb -n "$measure" -o 4 -d 'use only IPv4 addresses'
+complete -c plumb -n "$measure" -o 6 -d 'use only IPv6 addresses'
 complete -c plumb -n "$measure" -l doh -x -d 'also ask this DNS over HTTPS server'
 complete -c plumb -n "$measure" -l debug -r -F -d 'log every step'
 complete -c plumb -n "__fish_seen_subcommand_from why; or $ui" -l demo -d 'made-up targets'

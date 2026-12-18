@@ -74,6 +74,11 @@ func (m Model) header() chrome.Header {
 	dot := func(c lipgloss.Color, glyph, s string) string {
 		return style.FG(c).Render(glyph) + style.S.Muted.Render(" "+s)
 	}
+	if m.measured() {
+		if n := m.shown().r.Only; n == 4 || n == 6 {
+			status = append(status, style.S.Muted.Render(fmt.Sprintf("IPv%d only", n)))
+		}
+	}
 	if m.target.Host != "" {
 		status = append(status, style.S.Subtle.Render(format.Truncate(m.target.String(), 60)))
 	}

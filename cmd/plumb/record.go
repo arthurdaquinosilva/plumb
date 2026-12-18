@@ -13,13 +13,12 @@ import (
 	"github.com/arthurdaquinosilva/plumb/internal/explain"
 	"github.com/arthurdaquinosilva/plumb/internal/record"
 	"github.com/arthurdaquinosilva/plumb/internal/report"
-	"github.com/arthurdaquinosilva/plumb/internal/target"
 )
 
 // runRecord is plumb record: the measurements of an address, into a file,
 // until interrupted or for a while. It says on stderr how each check went.
 func runRecord(c options, stderr io.Writer) int {
-	t, err := target.Parse(c.address)
+	t, err := c.parseTarget()
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", clean.Text(err.Error()))
 		return 2

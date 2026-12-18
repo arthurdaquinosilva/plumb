@@ -87,6 +87,13 @@ The path is probed every 2 seconds in between.
 .B \-\-no\-path
 Send no traceroute or path MTU probes.
 .TP
+.BR \-4 ", " \-6
+Use only IPv4, or only IPv6, addresses: the path, the connections, TLS and
+HTTP (redirects too) go to that kind only, while the name is still looked
+up in full.
+Without them plumb connects as a browser would, usually over IPv6 when the
+target has it, and traces the path to the address it used.
+.TP
 .BI \-\-doh " URL"
 Also ask this DNS over HTTPS server, to compare its answer with the
 system resolver\(aqs.
@@ -207,8 +214,12 @@ one to that server too).
 Names that only exist on this network, such as printer.local, are not sent
 to the root servers.
 .IP \(bu
-TCP: a connection to at most two IPv4 and two IPv6 addresses of the target,
-on its port, closed at once except for the one used.
+TCP: a connection to at most two IPv4 and two IPv6 addresses of the target
+(with
+.B \-4
+or
+.BR \-6 ,
+of that kind only), on its port, closed at once except for the one used.
 .IP \(bu
 TLS: one handshake; if the server refuses it, one more with TLS 1.0 and 1.1
 only, to say whether it speaks nothing newer.
